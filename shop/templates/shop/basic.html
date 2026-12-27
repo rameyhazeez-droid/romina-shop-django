@@ -307,7 +307,7 @@
 
 <div class="page-wrapper">
 
-    {% block navbar %}
+  {% block navbar %}
     <!-- Fixed Header Wrapper Containing Navbar & Quick Search Tags -->
     <div class="sticky-header-wrapper">
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-2">
@@ -353,6 +353,11 @@
                         Cart (<span id="cart">0</span>)
                     </button>
 
+                    <!-- Yellow Admin Button (Opens Django Admin Login) -->
+                    <a href="/admin/" class="btn btn-warning fw-bold text-dark text-nowrap px-2 py-1 d-flex align-items-center" style="font-size: 0.85rem; height: 38px;">
+                        Admin
+                    </a>
+
                     <button class="navbar-toggler p-1 ms-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar" aria-label="Toggle navigation">
                         <span class="navbar-toggler-icon" style="width: 1em; height: 1em;"></span>
                     </button>
@@ -371,6 +376,9 @@
                             <li class="nav-item"><a class="nav-link" href="/shop/tracker">Tracker</a></li>
                             <li class="nav-item"><a class="nav-link" href="/shop/contact">Contact Us</a></li>
                             <li class="nav-item"><a class="nav-link" href="/blog/">Blog</a></li>
+                            <li class="nav-item d-lg-none mt-2">
+                                <a class="nav-link text-warning fw-bold" href="/admin/">Admin Panel</a>
+                            </li>
                         </ul>
                     </div>
                 </div>
