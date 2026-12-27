@@ -137,23 +137,22 @@ else:
     # THE DUO PATCH: Explicitly add legacy settings to stop django-cloudinary-storage from throwing 500 crashes
     STATICFILES_STORAGE = 'whitenoise.storage.StaticFilesStorage'
     DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'  # CRITICAL ADDITION
+# 8. JAZZCASH PAYMENT GATEWAY (Demo-Safe Relative URLs)
+JAZZCASH_MERCHANT_ID = config('JAZZCASH_MERCHANT_ID', default='DEMO_MERCHANT')
+JAZZCASH_PASSWORD = config('JAZZCASH_PASSWORD', default='DEMO_PASS')
+JAZZCASH_INTEGRITY_SALT = config('JAZZCASH_INTEGRITY_SALT', default='DEMO_SALT_KEY')
 
-# 8. JAZZCASH PAYMENT GATEWAY
-JAZZCASH_MERCHANT_ID = config('JAZZCASH_MERCHANT_ID', default='')
-JAZZCASH_PASSWORD = config('JAZZCASH_PASSWORD', default='')
-JAZZCASH_INTEGRITY_SALT = config('JAZZCASH_INTEGRITY_SALT', default='')
+JAZZCASH_URL = config('JAZZCASH_URL', default='/shop/mock-jazzcash-gateway/')
+JAZZCASH_RETURN_URL = config('JAZZCASH_RETURN_URL', default='/shop/jazzcash-response/')
 
-JAZZCASH_URL = "http://127.0.0.1:8000/shop/mock-jazzcash-gateway/"
-JAZZCASH_RETURN_URL = "http://127.0.0.1:8000/shop/jazzcash-response/"
-
-# 9. EASYPAISA SANDBOX CREDENTIALS
-EASYPAISA_STORE_ID = config('EASYPAISA_STORE_ID', default='')
+# 9. EASYPAISA SANDBOX / DEMO CREDENTIALS
+EASYPAISA_STORE_ID = config('EASYPAISA_STORE_ID', default='DEMO_STORE')
 EASYPAISA_USERNAME = config('EASYPAISA_USERNAME', default='')
 EASYPAISA_PASSWORD = config('EASYPAISA_PASSWORD', default='')
-EASYPAISA_HASH_KEY = config('EASYPAISA_HASH_KEY', default='')
+EASYPAISA_HASH_KEY = config('EASYPAISA_HASH_KEY', default='DEMO123456789012')
 
-EASYPAISA_URL = "https://easypaystg.easypaisa.com.pk/easypay/Index.jsf"
-EASYPAISA_RETURN_URL = "http://127.0.0.1:8000/shop/easypaisa-response/"
+EASYPAISA_PAYMENT_URL = config('EASYPAISA_PAYMENT_URL', default='/shop/mock-jazzcash-gateway/')
+EASYPAISA_POST_BACK_URL = config('EASYPAISA_POST_BACK_URL', default='/shop/easypaisa-response/')
 
 # 10. EMAIL CONFIGURATION
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

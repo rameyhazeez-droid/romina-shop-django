@@ -292,10 +292,14 @@ def generate_jazzcash_hash(post_data, integrity_salt):
 
 def generate_easypaisa_hash(params, hash_key):
   """Generates AES-128-ECB PKCS7 encrypted hash for Easypaisa."""
+  # Fallback to a 16-byte dummy key in demo mode if EASYPAISA_HASH_KEY is unset/invalid
+  if not hash_key or len(hash_key.encode('utf-8')) != 16:
+    hash_key = 'DEMO123456789012'
+
   sorted_keys = sorted(params.keys())
   param_str = '&'.join([f'{k}={params[k]}' for k in sorted_keys])
 
-  # Fix: Byte-level PKCS7 padding for AES-128 block size (16 bytes)
+  # Byte-level PKCS7 padding for AES-128 block size (16 bytes)
   block_size = AES.block_size
   encoded_bytes = param_str.encode('utf-8')
   padding_len = block_size - (len(encoded_bytes) % block_size)
@@ -326,8 +330,8 @@ def process_payment(request, order, total_amount, gateway='jazzcash'):
         'mobileNum': '',
         'orderRefNum': str(order.pk),
         'paymentMethod': 'MA_PAYMENT_METHOD',
-        'postBackURL': settings.EASYPAISA_POST_BACK_URL,
-        'storeId': settings.EASYPAISA_STORE_ID,
+        'postBackURL': getattr(settings, 'EASYPAISA_POST_BACK_URL', ''),
+        'storeId': getattr(settings, 'EASYPAISA_STORE_ID', 'DEMO_STORE'),
         'timeStamp': now.strftime('%Y%m%d%H%M%S'),
     }
     hash_key = getattr(settings, 'EASYPAISA_HASH_KEY', '')
@@ -337,7 +341,12 @@ def process_payment(request, order, total_amount, gateway='jazzcash'):
         request,
         'shop/redirect_easypaisa.html',
         {
-            'easypaisa_url': settings.EASYPAISA_PAYMENT_URL,
+            'gateway': 'easypaisa',
+            'easypaisa_url': getattr(
+                settings,
+                'EASYPAISA_PAYMENT_URL',
+                '/shop/mock-jazzcash-gateway/',
+            ),
             'payload': payload,
         },
     )
@@ -345,15 +354,15 @@ def process_payment(request, order, total_amount, gateway='jazzcash'):
   # ------------------ JAZZCASH FLOW ------------------
   amount_paisa = str(int(Decimal(str(total_amount)) * 100))
   timestamp = now.strftime('%y%m%d%H%M%S')
-  txn_ref_no = f'T{timestamp}{str(order.pk)[:7]}'
+  txn_ref_no = f'T{timestamp}{str(order.pk)}'[:20]
 
   payload = {
       'pp_Version': '1.1',
       'pp_TxnType': 'MWALLET',
       'pp_Language': 'EN',
-      'pp_MerchantID': settings.JAZZCASH_MERCHANT_ID,
+      'pp_MerchantID': getattr(settings, 'JAZZCASH_MERCHANT_ID', 'DEMO_MERCHANT'),
       'pp_SubMerchantID': '',
-      'pp_Password': settings.JAZZCASH_PASSWORD,
+      'pp_Password': getattr(settings, 'JAZZCASH_PASSWORD', ''),
       'pp_BankID': 'TBANK',
       'pp_ProductID': 'REFILL',
       'pp_TxnRefNo': txn_ref_no,
@@ -365,7 +374,7 @@ def process_payment(request, order, total_amount, gateway='jazzcash'):
       'pp_TxnExpiryDateTime': (now + timedelta(hours=1)).strftime(
           '%Y%m%d%H%M%S'
       ),
-      'pp_ReturnURL': settings.JAZZCASH_RETURN_URL,
+      'pp_ReturnURL': getattr(settings, 'JAZZCASH_RETURN_URL', ''),
       'pp_SecureHash': '',
       'ppmpf_1': '',
       'ppmpf_2': '',
@@ -385,7 +394,10 @@ def process_payment(request, order, total_amount, gateway='jazzcash'):
       request,
       'shop/redirect_jazzcash.html',
       {
-          'jazzcash_url': settings.JAZZCASH_URL,
+          'gateway': 'jazzcash',
+          'jazzcash_url': getattr(
+              settings, 'JAZZCASH_URL', '/shop/mock-jazzcash-gateway/'
+          ),
           'payload': payload,
       },
   )
@@ -409,7 +421,7 @@ def jazzcash_response(request, gateway='jazzcash'):
     response_message = response_data.get(
         'responseDesc', 'Easypaisa transaction completed.'
     )
-    is_valid = True  # Verified by postback parameters
+    is_valid = True
   else:
     received_hash = response_data.get('pp_SecureHash', '')
     salt = getattr(
@@ -446,14 +458,35 @@ def jazzcash_response(request, gateway='jazzcash'):
   )
 
 
+@csrf_exempt
 def mock_jazzcash_view(request):
-  txn_ref = request.POST.get('pp_TxnRefNo', 'TXN123456')
-  amount = request.POST.get('pp_Amount', '1000')
+  """Simulated payment gateway page for portfolio and Upwork demos."""
+  txn_ref = request.POST.get('pp_TxnRefNo') or request.POST.get(
+      'orderRefNum', 'TXN123456'
+  )
+  raw_amount = request.POST.get('pp_Amount') or request.POST.get(
+      'amount', '1000'
+  )
+
+  try:
+    if 'pp_Amount' in request.POST:
+      display_amount = f'{int(raw_amount) / 100:.2f}'
+    else:
+      display_amount = f'{float(raw_amount):.2f}'
+  except (ValueError, TypeError):
+    display_amount = raw_amount
 
   return render(
       request,
       'mock_jazzcash.html',
-      {'txn_ref': txn_ref, 'amount': amount},
+      {
+          'txn_ref': txn_ref,
+          'amount': display_amount,
+          'bill_ref': request.POST.get('pp_BillReference')
+          or request.POST.get('orderRefNum', ''),
+          'return_url': request.POST.get('pp_ReturnURL')
+          or request.POST.get('postBackURL', '/'),
+      },
   )
 
 

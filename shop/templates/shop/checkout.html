@@ -3,6 +3,19 @@
 
 {% block body %}
 <div class="container my-4">
+    {% if thank %}
+    <div class="alert alert-success shadow-sm text-center p-4 my-5" role="alert">
+        <h3 class="fw-bold mb-2">Thank You! Your Order Has Been Placed.</h3>
+        <p class="mb-2">Your Order Tracking ID is: <span class="badge bg-dark fs-5">#{{ id }}</span></p>
+        <p class="text-muted small mb-4">Use this Order ID and your email address on the <strong>Tracker</strong> page to monitor your order status.</p>
+        <a href="/shop/tracker/" class="btn btn-success me-2">Track Your Order</a>
+        <a href="/shop/" class="btn btn-outline-secondary">Continue Shopping</a>
+    </div>
+    <script>
+        localStorage.removeItem('cart');
+    </script>
+    {% else %}
+
     <h1 class="text-center mb-5 fw-bold">Express Checkout</h1>
 
     <form method="POST" action="{% url 'checkout' %}" id="checkoutForm">
@@ -59,22 +72,34 @@
                 </div>
             </div>
 
-            <!-- Payment Method (Expanded to cover the rest of the left side width) -->
+            <!-- Payment Method -->
             <div class="col-12 col-md-12 col-lg-6">
                 <div class="card h-100 shadow-sm border-0">
                     <div class="card-body">
-                        <h4 class="fw-bold mb-3 text-center border-bottom pb-2">Payment Method</h4>
+                        <h4 class="fw-bold mb-3 text-center border-bottom pb-2">3. Payment Method</h4>
 
                         <!-- Radio Options -->
                         <div class="mb-3">
                             <div class="form-check mb-2">
-                                <input class="form-check-input" type="radio" name="paymentMethod" id="codRadio" value="COD" required>
+                                <input class="form-check-input" type="radio" name="payment_method" id="codRadio" value="cod" required>
                                 <label class="form-check-label fw-semibold" for="codRadio">
                                     Cash on Delivery (COD)
                                 </label>
                             </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="payment_method" id="jazzcashRadio" value="jazzcash" required>
+                                <label class="form-check-label fw-semibold text-danger" for="jazzcashRadio">
+                                    JazzCash Mobile Account (Online)
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="payment_method" id="easypaisaRadio" value="easypaisa" required>
+                                <label class="form-check-label fw-semibold text-success" for="easypaisaRadio">
+                                    Easypaisa Mobile Account (Online)
+                                </label>
+                            </div>
                             <div class="form-check mb-3">
-                                <input class="form-check-input" type="radio" name="paymentMethod" id="bankRadio" value="Bank" required>
+                                <input class="form-check-input" type="radio" name="payment_method" id="bankRadio" value="bank" required>
                                 <label class="form-check-label fw-semibold" for="bankRadio">
                                     Payment in Bank Account
                                 </label>
@@ -83,28 +108,31 @@
 
                         <!-- Dynamic Content Box for COD -->
                         <div id="codText" class="payment-details p-3 bg-light rounded mb-3" style="display: none;">
+                            <p class="mb-0 text-muted" style="font-size: 0.95rem; line-height: 1.6;">
+                                1. Every item is made specially for you based on your order.<br>
+                                2. We pay close attention to detail to make sure it looks unique and special.<br>
+                                3. You need to pay a 50% advance payment to confirm your order.<br>
+                                4. After confirmation, our team member will contact you personally to help you with the advance payment.<br><br>
+                                <span dir="rtl" class="d-block text-end">
+                                    ہر چیز خاص طور پر آپ کے آرڈر کے مطابق بنائی جاتی ہے۔<br>
+                                    ہم باریکی پر خاص توجہ دیتے ہیں تاکہ یہ منفرد اور خاص نظر آئے۔<br>
+                                    اپنے آرڈر کی تصدیق کے لیے آپ کو 50 فیصد پیشگی ادائیگی (advance payment) کرنی ہوگی۔<br>
+                                    تصدیق کے بعد، ہماری ٹیم کا کوئی فرد پیشگی ادائیگی میں آپ کی مدد کے لیے ذاتی طور پر آپ سے رابطہ کرے گا۔
+                                </span>
+                            </p>
+                        </div>
+
+                        <!-- Dynamic Content Box for JazzCash / Easypaisa -->
+                        <div id="onlineText" class="payment-details p-3 bg-light rounded mb-3" style="display: none;">
                             <p class="mb-0 text-muted" style="font-size: 0.95rem; line-height: 1.5;">
-                                1.  Every item is made specially for you based on your order.
-
-                                2.  We pay close attention to detail to make sure it looks unique and special.
-
-                                3.  You need to pay a 50% advance payment to confirm your order.
-
-                                4.  After confirmation, our team member will contact you personally to help you with the advance payment.
-                                ہر چیز خاص طور پر آپ کے آرڈر کے مطابق بنائی جاتی ہے۔
-
-ہم باریکی پر خاص توجہ دیتے ہیں تاکہ یہ منفرد اور خاص نظر آئے۔
-
-اپنے آرڈر کی تصدیق کے لیے آپ کو 50 فیصد پیشگی ادائیگی (advance payment) کرنی ہوگی۔
-
-تصدیق کے بعد، ہماری ٹیم کا کوئی فرد پیشگی ادائیگی میں آپ کی مدد کے لیے ذاتی طور پر آپ سے رابطہ کرے گا۔                              
+                                You will be securely redirected to the mobile wallet payment gateway after clicking <strong>Place Order</strong> to complete your transaction.
                             </p>
                         </div>
 
                         <!-- Dynamic Content Box for Bank Account -->
                         <div id="bankText" class="payment-details p-3 bg-light rounded mb-3" style="display: none;">
                             <p class="mb-0 text-muted" style="font-size: 0.95rem; line-height: 1.5;">
-                                Kindly make your payment directly into our bank account. Once the transfer is complete, please share a screenshot of the transaction along with your order ID via WhatsApp.
+                                Kindly make your payment directly into our bank account. Once the transfer is complete, please share a screenshot of the transaction along with your order ID via our Contact page.
                             </p>
                         </div>
 
@@ -118,9 +146,9 @@
             </div>
         </div>
     </form>
+    {% endif %}
 </div>
 {% endblock %}
-
 {% block js %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -169,7 +197,7 @@ document.addEventListener('DOMContentLoaded', function() {
             listHTML += `
                 <hr class="my-2">
                 <div class="order-item d-flex justify-content-between mb-1"><span>Subtotal</span><div>Rs. ${totalPrice.toFixed(2)}</div></div>
-                <div class="order-item d-flex justify-content-between mb-1"><span>Delivery Charges</span><div>Rs. ${deliveryCost.DeliveryCost || deliveryCost.toFixed(2)}</div></div>
+                <div class="order-item d-flex justify-content-between mb-1"><span>Delivery Charges</span><div>Rs. ${deliveryCost.toFixed(2)}</div></div>
                 <div class="total-row d-flex justify-content-between fw-bold text-dark mt-2 fs-6"><span>Total Amount</span><span>Rs. ${grandTotal.toFixed(2)}</span></div>`;
 
             cartContainer.innerHTML = listHTML;
@@ -178,22 +206,23 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Toggle Payment Method Text based on selection
     const codRadio = document.getElementById('codRadio');
+    const jazzcashRadio = document.getElementById('jazzcashRadio');
+    const easypaisaRadio = document.getElementById('easypaisaRadio');
     const bankRadio = document.getElementById('bankRadio');
+
     const codText = document.getElementById('codText');
+    const onlineText = document.getElementById('onlineText');
     const bankText = document.getElementById('bankText');
 
     function updatePaymentDetails() {
-        if (codRadio && codRadio.checked) {
-            if(codText) codText.style.display = 'block';
-            if(bankText) bankText.style.display = 'none';
-        } else if (bankRadio && bankRadio.checked) {
-            if(codText) codText.style.display = 'none';
-            if(bankText) bankText.style.display = 'block';
-        }
+        if (codText) codText.style.display = (codRadio && codRadio.checked) ? 'block' : 'none';
+        if (onlineText) onlineText.style.display = ((jazzcashRadio && jazzcashRadio.checked) || (easypaisaRadio && easypaisaRadio.checked)) ? 'block' : 'none';
+        if (bankText) bankText.style.display = (bankRadio && bankRadio.checked) ? 'block' : 'none';
     }
 
-    if (codRadio) codRadio.addEventListener('change', updatePaymentDetails);
-    if (bankRadio) bankRadio.addEventListener('change', updatePaymentDetails);
+    [codRadio, jazzcashRadio, easypaisaRadio, bankRadio].forEach(el => {
+        if (el) el.addEventListener('change', updatePaymentDetails);
+    });
 
     const checkoutForm = document.getElementById('checkoutForm');
     if (checkoutForm) {
