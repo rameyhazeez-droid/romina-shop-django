@@ -3,16 +3,37 @@
 
 {% block body %}
 <div class="container my-4">
-    {% if thank %}
+        {% if thank %}
     <div class="alert alert-success shadow-sm text-center p-4 my-5" role="alert">
         <h3 class="fw-bold mb-2">Thank You! Your Order Has Been Placed.</h3>
-        <p class="mb-2">Your Order Tracking ID is: <span class="badge bg-dark fs-5">#{{ id }}</span></p>
+        <p class="mb-2 d-flex justify-content-center align-items-center gap-2 flex-wrap">
+            <span>Your Order Tracking ID is:</span>
+            <span class="badge bg-dark fs-5" id="orderIdBadge">#{{ id }}</span>
+            <button type="button" id="copyOrderBtn" onclick="copyOrderId('{{ id }}')" class="btn btn-sm btn-outline-dark">
+                Copy ID
+            </button>
+        </p>
         <p class="text-muted small mb-4">Use this Order ID and your email address on the <strong>Tracker</strong> page to monitor your order status.</p>
         <a href="/shop/tracker/" class="btn btn-success me-2">Track Your Order</a>
         <a href="/shop/" class="btn btn-outline-secondary">Continue Shopping</a>
     </div>
     <script>
         localStorage.removeItem('cart');
+        function copyOrderId(orderId) {
+            navigator.clipboard.writeText(orderId).then(function() {
+                const btn = document.getElementById('copyOrderBtn');
+                if (btn) {
+                    btn.innerText = 'Copied!';
+                    btn.classList.remove('btn-outline-dark');
+                    btn.classList.add('btn-dark');
+                    setTimeout(function() {
+                        btn.innerText = 'Copy ID';
+                        btn.classList.remove('btn-dark');
+                        btn.classList.add('btn-outline-dark');
+                    }, 2000);
+                }
+            });
+        }
     </script>
     {% else %}
 
